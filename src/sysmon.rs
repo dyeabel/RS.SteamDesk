@@ -1,5 +1,6 @@
 //! CPU, GPU and RAM load on one key. Temperatures come from LibreHardwareMonitor when it runs;
-//! NVIDIA load and temperature are read directly from the driver library.
+//! otherwise AMD's monitoring SDK gives the CPU temperature. NVIDIA load and temperature are
+//! read directly from the driver library.
 use crate::deck::{num, text, Deck, Key, Msg};
 use serde_json::Value;
 use std::ffi::{c_char, c_int, c_uint, c_void, CStr};
@@ -18,8 +19,10 @@ const DIM: &str = "#696969";
 const GREEN: &str = "#4cc864";
 const YELLOW: &str = "#ebbe3c";
 const RED: &str = "#e65046";
-/// LibreHardwareMonitor is optional; when it does not answer, ask again only after this long.
+/// Sensor sources are optional; when one does not answer, ask again only after this long.
 const SENSOR_RETRY: Duration = Duration::from_secs(60);
+/// Sensor replies cause extra ticks; the CPU load needs a longer period to be meaningful.
+const MIN_SAMPLE: Duration = Duration::from_millis(400);
 
 // ---------------------------------------------------------------- drawing
 
@@ -251,13 +254,16 @@ pub struct SysMon {
     filter: String,
     gpu_sensor: String,
     no_cpu_temp: bool,
-    previous: Option<(u64, u64)>,
+    previous: Option<(Instant, (u64, u64))>,
     cpu: Option<f64>,
     nvml: Option<Nvml>,
     nvml_tried: bool,
     sensors: Sensors,
     ask_after: Option<Instant>,
     asking: bool,
+    cpu_temp: Option<f64>,
+    ask_cpu_after: Option<Instant>,
+    asking_cpu: bool,
 }
 
 impl Key for SysMon {
@@ -268,7 +274,8 @@ impl Key for SysMon {
         self.gpu_sensor = text(&s["gpuTempSensor"], "hotspot").into();
         self.no_cpu_temp = s["cpuTempOff"] == true;
         self.ask_after = None;
-        self.previous = self.previous.or_else(cpu_times);
+        self.ask_cpu_after = None;
+        self.previous = self.previous.or_else(|| Some((Instant::now(), cpu_times()?)));
     }
 
     fn down(&mut self, _: &mut Deck) {
@@ -288,16 +295,24 @@ impl Key for SysMon {
                     .unwrap_or_default();
             }
         }
+        if let Msg::CpuTemp(t) = msg {
+            self.asking_cpu = false;
+            self.cpu_temp = *t;
+            if t.is_none() {
+                self.ask_cpu_after = Some(Instant::now() + SENSOR_RETRY);
+            }
+        }
     }
 
     fn tick(&mut self, deck: &mut Deck, now: Instant) -> Option<Instant> {
-        if let (Some(cur), Some(prev)) = (cpu_times(), self.previous) {
-            let total = cur.1.saturating_sub(prev.1);
-            // Ticks caused by events may follow too closely for a meaningful average (100 ns units).
-            if total > 2_000_000 {
-                let idle = cur.0.saturating_sub(prev.0).min(total);
-                self.cpu = Some((total - idle) as f64 * 100.0 / total as f64);
-                self.previous = Some(cur);
+        if let Some((at, prev)) = self.previous.filter(|p| now.saturating_duration_since(p.0) >= MIN_SAMPLE) {
+            if let Some(cur) = cpu_times() {
+                let total = cur.1.saturating_sub(prev.1);
+                if total > 0 {
+                    let idle = cur.0.saturating_sub(prev.0).min(total);
+                    self.cpu = Some((total - idle) as f64 * 100.0 / total as f64);
+                }
+                self.previous = Some((now.max(at), cur));
             }
         }
         if !self.nvml_tried {
@@ -313,10 +328,20 @@ impl Key for SysMon {
             // The answer triggers another tick; nothing else needs scheduling here.
             self.ask_after = Some(now + self.poll);
         }
+        // The first answer of LibreHardwareMonitor decides whether the SDK is needed at all.
+        let sdk_needed = !self.no_cpu_temp && self.sensors.cpu_temp.is_none() && !self.asking;
+        if sdk_needed && !self.asking_cpu && self.ask_cpu_after.is_none_or(|t| t <= now) {
+            self.asking_cpu = true;
+            self.ask_cpu_after = Some(now + self.poll);
+            let tx = deck.tx.clone();
+            crate::background(move || {
+                let _ = tx.send(Msg::CpuTemp(crate::ryzen::temperature()));
+            });
+        }
         let nv = self.nvml.as_ref().and_then(|n| n.read(&self.filter));
         let gpu_load = nv.map(|n| n.0).or(self.sensors.gpu_load);
         let gpu_temp = self.sensors.gpu_temp.or(nv.and_then(|n| n.1));
-        let cpu_temp = self.sensors.cpu_temp.filter(|_| !self.no_cpu_temp);
+        let cpu_temp = self.sensors.cpu_temp.or(self.cpu_temp).filter(|_| !self.no_cpu_temp);
         let ram = memory();
         deck.svg(&format!(
             r##"<rect width="144" height="144" fill="#181818"/>{}{}{}"##,

@@ -5,6 +5,7 @@ mod clock;
 mod deck;
 mod http;
 mod legacy;
+mod ryzen;
 mod sysmon;
 mod volume;
 mod weather;

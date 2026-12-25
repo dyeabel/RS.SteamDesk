@@ -37,6 +37,7 @@ python tools\check.py       # celý plugin proti simulovanému Stream Decku, obr
 - `src/main.rs` – smyčka událostí; tlačítko se budí jen tehdy, když má co dělat
 - `src/deck.rs`, `src/ws.rs` – protokol Stream Decku
 - `src/clock.rs`, `sysmon.rs`, `volume.rs`, `weather.rs`, `avengers/` – jednotlivá tlačítka
+- `src/ryzen.rs` – teplota CPU z AMD Ryzen Master Monitoring SDK, když neběží LibreHardwareMonitor
 - `src/legacy.rs` – převzetí nastavení
 - `plugin/` – manifest, ikony a stránky nastavení
 

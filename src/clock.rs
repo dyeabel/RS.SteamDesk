@@ -102,16 +102,22 @@ fn render(settings: &Value, t: &Time) -> String {
     let mut out = String::from(r##"<rect width="144" height="144" fill="#000000"/>"##);
     if settings["showDate"] == true {
         let l = lang(settings);
+        // The largest size at which the widest label (MAR MON, ÚNO PO) fits; Czech capitals need
+        // room for accents. The digits fill the space below; 13 px stay free around the edges.
+        let (size, baseline, digits_top) = [(22, 28, 38.0), (29, 36, 45.0)][l];
         out += &format!(
-            r#"<text x="72" y="58" font-family="Segoe UI, Arial" font-size="20" font-weight="900" fill="{top}" text-anchor="middle" letter-spacing="1.5">{} • {}</text>"#,
+            r#"<text x="72" y="{baseline}" font-family="Segoe UI, Arial" font-size="{size}" font-weight="900" fill="{top}" text-anchor="middle">{} {}</text>"#,
             MONTHS[l][(t.month as usize + 11) % 12],
             DAYS[l][t.weekday as usize % 7]
         );
+        // Including the stroke, digits reach from 5 to 135 in their box.
+        let sy = (131.0 - digits_top) / 130.0;
+        let y = digits_top - 5.0 * sy;
         if t.day >= 10 {
-            out += &digit(t.day / 10, 14.0, 58.0, 0.55, 0.4786, bottom, outline_bottom);
-            out += &digit(t.day, 76.0, 58.0, 0.55, 0.4786, bottom, outline_bottom);
+            out += &digit(t.day / 10, 12.5, y, 0.575, sy, bottom, outline_bottom);
+            out += &digit(t.day, 74.0, y, 0.575, sy, bottom, outline_bottom);
         } else {
-            out += &digit(t.day, 45.0, 58.0, 0.55, 0.4786, bottom, outline_bottom);
+            out += &digit(t.day, 43.0, y, 0.575, sy, bottom, outline_bottom);
         }
         return out;
     }
@@ -190,7 +196,7 @@ mod tests {
     #[test]
     fn date_view_is_localised() {
         let t = Time { month: 12, weekday: 5, day: 25, hour: 1, minute: 7 };
-        assert!(render(&json!({"showDate": true}), &t).contains("DEC • FRI"));
-        assert!(render(&json!({"showDate": true, "lang": "cs"}), &t).contains("PRO • PÁ"));
+        assert!(render(&json!({"showDate": true}), &t).contains("DEC FRI"));
+        assert!(render(&json!({"showDate": true, "lang": "cs"}), &t).contains("PRO PÁ"));
     }
 }

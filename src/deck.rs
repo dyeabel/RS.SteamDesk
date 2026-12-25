@@ -15,6 +15,8 @@ pub enum Msg {
     Weather(crate::weather::Fetched),
     /// Reply of LibreHardwareMonitor for the given port.
     Sensors(u16, Option<Value>),
+    /// CPU temperature read without LibreHardwareMonitor.
+    CpuTemp(Option<f64>),
     Closed,
 }
 

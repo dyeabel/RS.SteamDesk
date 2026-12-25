@@ -64,6 +64,7 @@ def main():
         *[("clock", {"numeralStyle": st, "use24Hour": True, "paletteId": p})
           for st, p in (("solid", "teal-orange"), ("hybrid", "violet-rose"), ("outline", "ice-silver"))],
         ("clock", {"showDate": True, "lang": "cs", "numeralStyle": "hybrid", "paletteId": "smoke-pearl"}),
+        ("clock", {"showDate": True, "numeralStyle": "hybrid", "paletteId": "slate-fog"}), ("sysmon", {}),
         ("volume", dict(fader, volumeStep=5)), ("volume", dict(fader, volumeStep=-5)),
         ("volume", dict(fader, volumeStep=-5, style="horizontal")), ("volume", dict(fader, volumeStep=5, style="horizontal")),
         ("volume", dict(fader, volumeStep=5, style="static")), ("volume", dict(volume, action="set")),
