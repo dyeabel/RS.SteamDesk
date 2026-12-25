@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Monitor systému</title>
+<link rel="stylesheet" href="pi.css">
+</head>
+<body>
+<label>Interval obnovení (s) <input type="number" min="1" step="0.5" placeholder="3" data-key="pollSeconds"></label>
+<label class="check"><input type="checkbox" data-key="cpuTempOff"> Nezobrazovat teplotu CPU</label>
+<label>Port LibreHardwareMonitoru <input type="number" min="1" max="65535" placeholder="8085" data-key="lhmPort"></label>
+<div class="hint">Teplotu CPU Windows samy neposkytují. Čte se z LibreHardwareMonitoru, pokud v něm běží Remote Web Server.</div>
+<label>Teplotní čidlo GPU
+  <select data-key="gpuTempSensor"><option value="hotspot">Hot Spot</option><option value="core">Jádro</option><option value="memory">Paměť</option></select></label>
+<div class="hint">Bez LibreHardwareMonitoru se u karet NVIDIA zobrazuje teplota jádra z ovladače.</div>
+<label>Název grafické karty obsahuje <input type="text" placeholder="automaticky" data-key="gpuFilter"></label>
+<div class="hint">Stisk otevře Správce úloh.</div>
+<script src="pi.js"></script>
+<script>PI.defaults = { gpuTempSensor: "hotspot" };</script>
+</body>
+</html>

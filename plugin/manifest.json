@@ -1,0 +1,79 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "RS SteamDesk",
+  "Description": "Hodiny, monitor systému, hlasitost, počasí a Avengers Key v jednom nativním pluginu bez Node.js.",
+  "Author": "RS",
+  "Version": "0.1.0.0",
+  "UUID": "com.rs.steamdesk",
+  "SDKVersion": 2,
+  "Software": { "MinimumVersion": "6.5" },
+  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "CodePath": "rs-steamdesk.exe",
+  "CodePathWin": "rs-steamdesk.exe",
+  "Category": "RS SteamDesk",
+  "CategoryIcon": "img/category",
+  "Icon": "img/plugin",
+  "Actions": [
+    {
+      "Name": "Hodiny",
+      "UUID": "com.rs.steamdesk.clock",
+      "Icon": "img/clock",
+      "Tooltip": "Hodiny a datum. Krátký stisk mění barvu, dlouhý přepíná datum.",
+      "PropertyInspectorPath": "pi/clock.html",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [{ "Image": "img/clock" }]
+    },
+    {
+      "Name": "Monitor systému",
+      "UUID": "com.rs.steamdesk.sysmon",
+      "Icon": "img/sysmon",
+      "Tooltip": "Zátěž CPU, GPU a RAM. Stisk otevře Správce úloh.",
+      "PropertyInspectorPath": "pi/sysmon.html",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [{ "Image": "img/sysmon" }]
+    },
+    {
+      "Name": "Hlasitost zařízení",
+      "UUID": "com.rs.steamdesk.volume",
+      "Icon": "img/volume",
+      "Tooltip": "Ztlumení, nastavení nebo změna hlasitosti zvukového zařízení.",
+      "PropertyInspectorPath": "pi/volume.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "img/volume", "TitleAlignment": "bottom" }]
+    },
+    {
+      "Name": "Počasí",
+      "UUID": "com.rs.steamdesk.weather",
+      "Icon": "img/weather",
+      "Tooltip": "Aktuální počasí. Stisk ukáže denní maximum a minimum.",
+      "PropertyInspectorPath": "pi/weather.html",
+      "Controllers": ["Keypad"],
+      "SupportedInMultiActions": false,
+      "States": [{ "Image": "img/weather", "ShowTitle": false }]
+    },
+    {
+      "Name": "Předpověď",
+      "UUID": "com.rs.steamdesk.forecast",
+      "Icon": "img/forecast",
+      "Tooltip": "Předpověď na dva dny. Stisk ukáže maxima a minima.",
+      "PropertyInspectorPath": "pi/weather.html",
+      "Controllers": ["Keypad"],
+      "SupportedInMultiActions": false,
+      "States": [{ "Image": "img/forecast", "ShowTitle": false }]
+    },
+    {
+      "Name": "Avengers Key",
+      "UUID": "com.rs.steamdesk.avengers",
+      "Icon": "img/avengers",
+      "Tooltip": "Vlastní obrázek, libovolné funkce a animované efekty po stisku.",
+      "PropertyInspectorPath": "pi/avengers.html",
+      "Controllers": ["Keypad"],
+      "SupportedInMultiActions": false,
+      "States": [{ "Image": "img/avengers", "TitleAlignment": "bottom" }]
+    }
+  ]
+}

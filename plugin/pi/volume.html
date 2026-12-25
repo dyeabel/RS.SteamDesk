@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Hlasitost</title>
+<link rel="stylesheet" href="pi.css">
+</head>
+<body>
+<label>Typ <select data-key="flow"><option value="output">Výstup</option><option value="input">Vstup (mikrofon)</option></select></label>
+<label>Zařízení <select id="device"></select></label>
+<label>Akce
+  <select data-key="action"><option value="mute">Ztlumit / zrušit ztlumení</option><option value="adjust">Změnit hlasitost</option><option value="set">Nastavit hlasitost</option></select></label>
+<label id="step">Krok v % (záporný ztišuje) <input type="number" min="-25" max="25" data-key="volumeStep"></label>
+<label id="style">Vzhled
+  <select data-key="style"><option value="vertical">Posuvník svisle</option><option value="horizontal">Posuvník vodorovně</option><option value="static">Ikona</option></select></label>
+<label id="volume">Hlasitost v % <input type="number" min="0" max="100" data-key="volume"></label>
+<div class="hint" id="hint">Posuvník přechází přes dvě sousední tlačítka: zesílení patří nahoru (vpravo), ztišení dolů (vlevo).</div>
+<script src="pi.js"></script>
+<script>
+PI.defaults = { flow: "output", action: "mute", deviceId: "default", volume: 50, volumeStep: 5, style: "vertical" };
+const device = document.getElementById("device");
+let devices = [], flow;
+const load = () => PI.send("sendToPlugin", { cmd: "devices", flow: PI.value("flow") });
+function render() {
+  const id = PI.value("deviceId");
+  const options = [["default", "Výchozí zařízení"], ["default-communication", "Výchozí pro komunikaci"], ...devices.map(d => [d.id, d.name])];
+  if (!options.some(o => o[0] === id)) options.push([id, `${PI.settings.friendlyName || id} (nepřipojeno)`]);
+  device.replaceChildren(...options.map(([value, text]) => new Option(text, value, false, value === id)));
+}
+device.onchange = () => {
+  PI.settings.friendlyName = devices.find(d => d.id === device.value)?.name || "";
+  PI.set("deviceId", device.value);
+};
+// Runs before the shared handler, which then saves everything at once.
+document.querySelector("[data-key=flow]").addEventListener("change", () => {
+  PI.settings.deviceId = "default";
+  PI.settings.friendlyName = "";
+});
+PI.onready = load;
+PI.onmessage = m => { if (m.devices) { devices = m.devices; render(); } };
+PI.onsettings = () => {
+  const action = PI.value("action");
+  document.getElementById("volume").hidden = action !== "set";
+  for (const id of ["step", "style", "hint"]) document.getElementById(id).hidden = action !== "adjust";
+  if (flow && flow !== PI.value("flow")) load();
+  flow = PI.value("flow");
+  render();
+};
+</script>
+</body>
+</html>

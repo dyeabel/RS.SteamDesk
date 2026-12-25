@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Avengers Key</title>
+<link rel="stylesheet" href="pi.css">
+</head>
+<body>
+<h2>Obrázek</h2>
+<input type="file" id="file" accept=".png,.jpg,.jpeg,.gif,.bmp" hidden>
+<button id="pick">Vybrat obrázek…</button>
+<h2>Funkce po stisku</h2>
+<div id="functions"></div>
+<button id="add-function">Přidat funkci</button>
+<h2>Efekty po stisku</h2>
+<div id="effects"></div>
+<button id="add-effect">Přidat efekt</button>
+<script src="pi.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const FUNCTIONS = {
+  OpenFile: ["Otevřít soubor nebo složku", "C:\\program.exe"],
+  OpenWebpage: ["Otevřít web", "example.com"],
+  ExecuteCommand: ["Spustit příkaz", "shutdown -s -t 3600"],
+  Keycode: ["Klávesová zkratka", ""],
+  Text: ["Napsat text", "Text; + ^ % znamenají Shift, Ctrl, Alt"],
+  PlaySound: ["Přehrát zvuk", "C:\\zvuk.mp3"],
+};
+const EFFECTS = {
+  Flash: "Záblesk", ColorOverlay: "Překrytí barvou", CircleSpread: "Šířící se kruh",
+  Pie: "Výseč", BorderWave: "Vlna po okraji", BlendGrayscaleFiltering: "Přechod do šedé",
+};
+const KEYS = { 8: "Backspace", 9: "Tab", 13: "Enter", 16: "Shift", 17: "Ctrl", 18: "Alt", 19: "Pause", 20: "CapsLock", 27: "Esc",
+  32: "Mezerník", 33: "PageUp", 34: "PageDown", 35: "End", 36: "Home", 37: "←", 38: "↑", 39: "→", 40: "↓", 44: "PrintScreen",
+  45: "Insert", 46: "Delete", 91: "Win", 92: "Win", 93: "Menu", 106: "Num *", 107: "Num +", 109: "Num -", 110: "Num .", 111: "Num /" };
+const keyName = c => KEYS[c] || (c >= 112 && c <= 135 ? `F${c - 111}` : c >= 96 && c <= 105 ? `Num ${c - 96}` :
+  c >= 48 && c <= 90 ? String.fromCharCode(c) : `#${c}`);
+
+function el(tag, props = {}, ...children) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...children);
+  return e;
+}
+// Plugin restarts the effects on every change, so commit on "change", not on every keystroke.
+function field(label, item, key, props) {
+  const input = el("input", { value: item[key] ?? "", ...props });
+  input.onchange = () => { item[key] = props.type === "number" ? Number(input.value) || 0 : input.value; PI.save(); };
+  return el("label", {}, label, input);
+}
+function card(list, item, types, body) {
+  const type = el("select", {}, ...Object.entries(types).map(([v, t]) => new Option(Array.isArray(t) ? t[0] : t, v, false, v === item.mType)));
+  type.onchange = () => { item.mType = type.value; if (list === "FunctionConfigurations") item.mMetadata = ""; PI.save(); render(); };
+  const remove = el("button", { textContent: "Smazat" });
+  remove.onclick = () => { PI.settings[list] = PI.settings[list].filter(i => i !== item); PI.save(); render(); };
+  return el("div", { className: "card" }, el("div", { className: "head" }, type, remove), ...body);
+}
+const time = (item, ...keys) => el("div", { className: "row" }, ...keys.map(([label, key]) =>
+  field(label, item, key, { type: "number", min: 0, step: 0.1 })));
+
+function functionBody(f) {
+  const out = [];
+  if (f.mType === "Keycode") {
+    const input = el("input", { type: "text", readOnly: true, placeholder: "Klikni sem a stiskni zkratku",
+      value: (f.mMetadata || "").split(" ").filter(Boolean).map(c => keyName(+c)).join(" + ") });
+    const down = new Set();
+    input.onkeydown = e => {
+      e.preventDefault();
+      down.add(e.keyCode);
+      f.mMetadata = [...down].join(" ");
+      input.value = [...down].map(keyName).join(" + ");
+    };
+    input.onkeyup = e => { e.preventDefault(); down.delete(e.keyCode); if (!down.size) PI.save(); };
+    input.onblur = () => { down.clear(); PI.save(); };
+    out.push(el("label", {}, "Zkratka", input));
+  } else {
+    out.push(field("Hodnota", f, "mMetadata", { type: "text", placeholder: FUNCTIONS[f.mType]?.[1] || "" }));
+  }
+  if (f.mType === "OpenFile") {
+    const b = el("button", { textContent: "Použít ikonu souboru jako obrázek", style: "margin-bottom:10px" });
+    b.onclick = () => PI.send("sendToPlugin", { cmd: "icon", path: f.mMetadata });
+    out.push(b);
+  }
+  if (f.mType === "Keycode" || f.mType === "Text")
+    out.push(time(f, ["Prodleva (s)", "mDelay"], ["Opakovat po dobu (s)", "mDuration"], ["Interval (s)", "mInterval"]));
+  if (f.mType === "PlaySound") out.push(time(f, ["Prodleva (s)", "mDelay"]));
+  return out;
+}
+
+function effectBody(e) {
+  if (e.mType === "BlendGrayscaleFiltering") return [time(e, ["Prodleva (s)", "mDelay"], ["Trvání (s)", "mDuration"])];
+  const out = [el("div", { className: "row" },
+    field("Barva", e, "mHexRgb", { type: "color" }),
+    field("Krytí", e, "mAlpha", { type: "range", min: 0, max: 255, value: e.mAlpha ?? 200 })),
+    time(e, ["Prodleva (s)", "mDelay"], ["Trvání (s)", "mDuration"])];
+  if (e.mType === "Pie") {
+    const flags = (e.mMetadata || "false false").split(" ").map(v => v === "true");
+    out.push(el("div", { className: "row" }, ...["Rostoucí", "Po směru hodin"].map((label, i) => {
+      const box = el("input", { type: "checkbox", checked: flags[i] === true });
+      box.onchange = () => { flags[i] = box.checked; e.mMetadata = `${flags[0]} ${flags[1]}`; PI.save(); };
+      return el("label", { className: "check" }, box, label);
+    })));
+  }
+  return out;
+}
+
+function render() {
+  const f = PI.settings.FunctionConfigurations ||= [], e = PI.settings.EffectConfigurations ||= [];
+  $("functions").replaceChildren(...f.map(i => card("FunctionConfigurations", i, FUNCTIONS, functionBody(i))));
+  $("effects").replaceChildren(...e.map(i => card("EffectConfigurations", i, EFFECTS, effectBody(i))));
+}
+PI.onsettings = render;
+$("add-function").onclick = () => {
+  PI.settings.FunctionConfigurations.push({ mTrigger: "OnKeyPressed", mType: "OpenFile", mDelay: 0, mInterval: 0, mDuration: 0, mMetadata: "" });
+  PI.save(); render();
+};
+$("add-effect").onclick = () => {
+  PI.settings.EffectConfigurations.push({ mTrigger: "OnKeyPressed", mType: "Flash", mHexRgb: "#ffffff", mAlpha: "200", mDelay: 0, mDuration: 1, mMetadata: "false false" });
+  PI.save(); render();
+};
+$("pick").onclick = () => $("file").click();
+// Stream Deck puts the full, URL-encoded path behind the usual fake one.
+$("file").onchange = ({ target }) => {
+  const path = decodeURIComponent(target.value.replace(/^C:\\fakepath\\/, ""));
+  if (path) PI.send("sendToPlugin", { cmd: "image", path });
+  target.value = "";
+};
+</script>
+</body>
+</html>

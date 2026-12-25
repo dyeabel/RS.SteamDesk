@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Počasí</title>
+<link rel="stylesheet" href="pi.css">
+</head>
+<body>
+<label>Místo: <b id="place">–</b> <input type="text" id="search" placeholder="Hledat obec nebo PSČ"></label>
+<div id="found" class="list"></div>
+<label id="offset">Začít předpověď
+  <select data-key="forecastStartDateOffset"><option value="0">dneškem</option><option value="1">zítřkem</option><option value="2">pozítřím</option></select></label>
+<label>Jednotky <select data-key="units"><option value="metric">°C</option><option value="imperial">°F</option></select></label>
+<label class="check"><input type="checkbox" data-key="show_units"> Zobrazit jednotku</label>
+<label class="check"><input type="checkbox" data-key="backgroundTransparent"> Průhledné pozadí</label>
+<label id="theme">Barva pozadí
+  <select data-key="theme"><option value="default">Modrá</option><option value="dark">Tmavá</option><option value="blue">Fialová</option><option value="red">Červená</option><option value="orange">Oranžová</option><option value="pink">Růžová</option><option value="lightgreen">Zelená</option><option value="neo">Světlá</option></select></label>
+<label>Jazyk dnů <select data-key="lang"><option value="en">Angličtina (FRI)</option><option value="cs">Čeština (PÁ)</option></select></label>
+<div class="hint">Data: Open-Meteo.com, obnova každých 15 minut.</div>
+<script src="pi.js"></script>
+<script>
+PI.defaults = { units: "metric", backgroundTransparent: true, theme: "default", forecastStartDateOffset: 1, lang: "en" };
+const search = document.getElementById("search"), found = document.getElementById("found");
+let timer, query = 0;
+search.oninput = () => { clearTimeout(timer); timer = setTimeout(find, 400); };
+async function find() {
+  const text = search.value.trim(), id = ++query;
+  if (text.length < 2) return found.replaceChildren();
+  try {
+    const url = "https://geocoding-api.open-meteo.com/v1/search?count=8&language=cs&name=" + encodeURIComponent(text);
+    const { results = [] } = await (await fetch(url)).json();
+    if (id !== query) return;
+    found.replaceChildren(...results.map(r => {
+      const b = document.createElement("button");
+      b.textContent = [r.name, r.admin1, r.country].filter(Boolean).join(", ");
+      b.onclick = () => {
+        PI.settings.city = r.name;
+        PI.set("location", { name: r.name, city: r.name, country: r.country_code, lat: r.latitude, lon: r.longitude });
+        search.value = "";
+        found.replaceChildren();
+      };
+      return b;
+    }));
+    if (!results.length) found.textContent = "Nic nenalezeno.";
+  } catch { found.textContent = "Vyhledávání se nezdařilo."; }
+}
+PI.onsettings = () => {
+  document.getElementById("place").textContent = PI.settings.location?.name || "nevybráno";
+  document.getElementById("theme").hidden = PI.value("backgroundTransparent") === true;
+  document.getElementById("offset").hidden = !PI.action.endsWith("forecast");
+};
+</script>
+</body>
+</html>
