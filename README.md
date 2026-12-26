@@ -1,6 +1,6 @@
 <h1 align="center">RS SteamDesk</h1>
 
-<p align="center"><b>One small native Stream Deck plugin instead of five.</b><br>Clock, system monitor, volume, now playing, weather and animated keys, written in Rust. No Node.js.</p>
+<p align="center"><b>One small native Stream Deck plugin instead of five.</b><br>Clock, system monitor, volume, now playing, weather and animated keys, written in Rust.<br>Most keys together need under 5 MB of memory and almost no CPU.</p>
 
 <p align="center">
   <a href="https://github.com/dyeabel/RS.SteamDesk/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/dyeabel/RS.SteamDesk?color=2a9d8f"></a>
@@ -13,6 +13,25 @@
 <p align="center"><img src="docs/hero.png" width="760" alt="Ten Stream Deck keys: clock, date, system monitor, now playing, Avengers Key, weather, forecast, a volume slider across two keys and mute"></p>
 
 <p align="center"><b>English</b> · <a href="README.cs.md">Česky</a></p>
+
+## Light on memory and CPU
+
+Keys that are always on should not cost you anything you'd notice. RS SteamDesk is a single native program of about 1 MB, and all your keys share it.
+
+| Keys in use | Memory | CPU |
+|---|---|---|
+| Clock only | **1.6 MB** | too little to measure |
+| Six keys: clock, now playing, volume, weather, forecast, Avengers Key | **under 5 MB** | under 0.1% of one core |
+| The same six and the system monitor | **27 MB** | under 0.2% of one core |
+
+For comparison, an empty Node.js process takes about 19 MB before a plugin does anything, and every Node.js plugin runs its own.
+
+- **No runtime.** No Node.js, no browser engine and nothing extra to install.
+- **Sleeps most of the time.** A key wakes up only when it has something to do. The clock wakes once a minute.
+- **Sends only changes.** A picture that looks the same as before isn't sent to Stream Deck again.
+- **The system monitor pays for the GPU reading.** Most of its memory belongs to NVIDIA's own library.
+
+<sub>Private memory and CPU time of version 0.3.0 on Windows 11 with a Ryzen 5 7600, an NVIDIA card and Stream Deck 8.0. Node.js 24 as shipped with Stream Deck.</sub>
 
 ## Keys
 

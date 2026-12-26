@@ -1,6 +1,6 @@
 <h1 align="center">RS SteamDesk</h1>
 
-<p align="center"><b>Jeden malý nativní plugin pro Stream Deck místo pěti.</b><br>Hodiny, monitor systému, hlasitost, právě hraje, počasí a animovaná tlačítka, napsané v Rustu. Bez Node.js.</p>
+<p align="center"><b>Jeden malý nativní plugin pro Stream Deck místo pěti.</b><br>Hodiny, monitor systému, hlasitost, právě hraje, počasí a animovaná tlačítka, napsané v Rustu.<br>Většina tlačítek si dohromady vystačí s pamětí pod 5 MB a skoro bez procesoru.</p>
 
 <p align="center">
   <a href="https://github.com/dyeabel/RS.SteamDesk/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/dyeabel/RS.SteamDesk?color=2a9d8f"></a>
@@ -13,6 +13,25 @@
 <p align="center"><img src="docs/hero.png" width="760" alt="Deset tlačítek Stream Decku: hodiny, datum, monitor systému, právě hraje, Avengers Key, počasí, předpověď, posuvník hlasitosti přes dvě tlačítka a ztlumení"></p>
 
 <p align="center"><a href="README.md">English</a> · <b>Česky</b></p>
+
+## Nenáročný na paměť i procesor
+
+Tlačítka, která běží pořád, by neměla počítač nijak znatelně zatěžovat. RS SteamDesk je jediný nativní program o velikosti asi 1 MB a všechna tlačítka ho sdílejí.
+
+| Použitá tlačítka | Paměť | Procesor |
+|---|---|---|
+| Jen hodiny | **1,6 MB** | neměřitelně málo |
+| Šest tlačítek: hodiny, právě hraje, hlasitost, počasí, předpověď, Avengers Key | **pod 5 MB** | pod 0,1 % jednoho jádra |
+| Stejných šest a monitor systému | **27 MB** | pod 0,2 % jednoho jádra |
+
+Pro srovnání: prázdný proces Node.js zabere asi 19 MB dřív, než plugin cokoli udělá, a každý plugin v Node.js má svůj vlastní.
+
+- **Žádné běhové prostředí.** Žádný Node.js ani jádro prohlížeče a nic navíc k instalaci.
+- **Většinu času spí.** Tlačítko se probudí, jen když má co dělat. Hodiny jednou za minutu.
+- **Posílá jen změny.** Obrázek, který vypadá stejně jako předchozí, se do Stream Decku znovu neposílá.
+- **Monitor systému platí za čtení grafické karty.** Většina jeho paměti patří knihovně od NVIDIA.
+
+<sub>Soukromá paměť a čas procesoru verze 0.3.0 ve Windows 11 s Ryzenem 5 7600, kartou NVIDIA a Stream Deckem 8.0. Node.js 24 dodávaný se Stream Deckem.</sub>
 
 ## Tlačítka
 
