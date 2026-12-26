@@ -41,19 +41,23 @@ pub const PALETTES: &[(&str, &str, &str)] = &[
     ("mono-warm-gray", "#b8b2aa", "#b8b2aa"),
 ];
 
-/// Centre lines of the digits in a 100 x 140 box.
+/// Centre lines of the digits in a 100 x 140 box. Loops must end where they started, otherwise the
+/// round line caps dent them. Straight tails of 6 and 9 and straight sides of 0 keep them apart;
+/// 9 is 6 upside down.
 const DIGITS: [&str; 10] = [
-    "M50 20 A34 50 0 1 1 50 120 A34 50 0 1 1 50 20 Z",
-    "M32 40 L52 20 L52 120",
-    "M17 48 A33 28 0 0 1 83 48 C83 74 40 92 17 120 L84 120",
-    "M19 20 L80 20 L50 58 A33 31 0 1 1 17 98",
-    "M66 120 L66 20 L16 90 L86 90",
-    "M80 20 L24 20 L21 64 C46 46 84 56 84 88 C84 128 24 130 16 100",
-    "M68 20 C36 36 16 62 16 88 A34 32 0 1 0 84 88 A34 32 0 1 0 18 80",
-    "M17 20 L84 20 L42 120",
-    "M50 20 A27 23 0 1 1 50 66 A27 23 0 1 1 50 20 Z M50 66 A34 27 0 1 1 50 120 A34 27 0 1 1 50 66 Z",
-    "M32 120 C64 104 84 78 84 52 A34 32 0 1 0 16 52 A34 32 0 1 0 82 60",
+    "M50 17 C74 17 84 32 84 52 L84 88 C84 108 74 123 50 123 C26 123 16 108 16 88 L16 52 C16 32 26 17 50 17 Z",
+    "M30 36 L54 17 L54 123",
+    "M14 47 A36 30 0 0 1 86 47 C86 74 42 92 14 123 L87 123",
+    "M17 17 L82 17 L50 57 A36 33 0 1 1 14 99",
+    "M66 123 L66 17 L13 91 L87 91",
+    "M80 17 L24 17 L20 64 A37 35 0 1 1 14 101",
+    "M62 17 L19.7 71 A37 33 0 1 0 80.3 109 A37 33 0 1 0 19.7 71",
+    "M14 17 L86 17 L42 123",
+    "M50 17 A31 24 0 1 1 50 65 A31 24 0 1 1 50 17 Z M50 65 A37 29 0 1 1 50 123 A37 29 0 1 1 50 65 Z",
+    "M38 123 L80.3 69 A37 33 0 1 0 19.7 31 A37 33 0 1 0 80.3 69",
 ];
+/// Thin enough to keep the holes of 4, 6, 8 and 9 open on a small key.
+const STROKE: f32 = 24.0;
 
 const MONTHS: [[&str; 12]; 2] = [
     ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
@@ -86,10 +90,10 @@ fn digit(n: u16, x: f32, y: f32, sx: f32, sy: f32, color: &str, outline: bool) -
     let stroke = |c: &str, w: f32| {
         format!(r#"<path d="{path}" fill="none" stroke="{c}" stroke-width="{w:.2}" stroke-linecap="round" stroke-linejoin="round"/>"#)
     };
-    let mut body = stroke(color, 30.0);
+    let mut body = stroke(color, STROKE);
     if outline {
-        // Leaves a 2.4 px contour regardless of the scale.
-        body += &stroke("#000000", 30.0 - 4.8 / sx);
+        // Leaves a 3 px contour regardless of the scale.
+        body += &stroke("#000000", STROKE - 6.0 / sx);
     }
     format!(r#"<g transform="translate({x} {y}) scale({sx} {sy})">{body}</g>"#)
 }
