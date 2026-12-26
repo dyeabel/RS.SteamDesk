@@ -2,7 +2,7 @@
 //! of functions and animated effects, both started by pressing it.
 mod effects;
 mod functions;
-mod icon;
+pub mod icon;
 
 use crate::deck::{num, text, Deck, Key};
 use base64::{engine::general_purpose::STANDARD, Engine};

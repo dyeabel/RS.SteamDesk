@@ -69,7 +69,7 @@ def main():
         ("volume", dict(fader, volumeStep=-5, style="horizontal")), ("volume", dict(fader, volumeStep=5, style="horizontal")),
         ("volume", dict(fader, volumeStep=5, style="static")), ("volume", dict(volume, action="set")),
         ("volume", dict(volume, action="mute", flow="input")), ("volume", {"deviceId": "missing"}),
-        ("weather", {}),
+        ("weather", {}), ("media", {}), ("media", {"showTime": False}),
     ])]
     effects = [(k, "avengers", {"Base64ImageString": base, "FunctionConfigurations": [command] if k == "Pie" else [],
                                 "EffectConfigurations": [dict(effect, mType=k, mMetadata="false true")]}) for k in kinds]

@@ -23,6 +23,15 @@ pub fn to_png(raw: &[u8]) -> Option<Vec<u8>> {
     fit(image::load_from_memory(raw).ok()?)
 }
 
+/// JPEG of the middle square of a picture, filling the whole key.
+pub fn cover(raw: &[u8]) -> Option<Vec<u8>> {
+    let img = image::load_from_memory(raw).ok()?;
+    let img = img.resize_to_fill(SIZE as u32, SIZE as u32, FilterType::Triangle).to_rgb8();
+    let mut out = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 88).encode_image(&img).ok()?;
+    Some(out)
+}
+
 /// Large icon Windows shows for the file or folder.
 pub fn of_file(path: &str) -> Option<Vec<u8>> {
     const N: i32 = 256;
@@ -72,5 +81,7 @@ mod tests {
         let out = image::load_from_memory(&to_png(&wide).unwrap()).unwrap();
         assert_eq!((out.width(), out.height()), (144, 72));
         assert!(to_png(b"not an image").is_none());
+        let square = image::load_from_memory(&cover(&wide).unwrap()).unwrap();
+        assert_eq!((square.width(), square.height()), (144, 144));
     }
 }

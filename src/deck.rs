@@ -17,7 +17,15 @@ pub enum Msg {
     Sensors(u16, Option<Value>),
     /// CPU temperature read without LibreHardwareMonitor.
     CpuTemp(Option<f64>),
+    /// What is playing, if anything.
+    Media(Option<crate::media::Playing>),
     Closed,
+}
+
+pub fn hash(data: &[u8]) -> u64 {
+    let mut h = DefaultHasher::new();
+    data.hash(&mut h);
+    h.finish()
 }
 
 /// Handle of one visible key.
@@ -42,9 +50,7 @@ impl Deck {
 
     /// Sends the image unless the key already shows it.
     pub fn image(&mut self, data_uri: &str) {
-        let mut h = DefaultHasher::new();
-        data_uri.hash(&mut h);
-        let hash = h.finish();
+        let hash = hash(data_uri.as_bytes());
         if self.visible && hash != self.last_image {
             self.last_image = hash;
             self.send(json!({"event": "setImage", "context": self.context,

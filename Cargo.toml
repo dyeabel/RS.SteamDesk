@@ -1,6 +1,6 @@
 [package]
 name = "rs-steamdesk"
-version = "0.2.2"
+version = "0.3.0"
 edition = "2021"
 description = "One native Stream Deck plugin instead of several Node.js ones"
 
@@ -12,6 +12,9 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 [dependencies.windows]
 version = "0.62"
 features = [
+    "Foundation_Collections",
+    "Media_Control",
+    "Storage_Streams",
     "Win32_Devices_FunctionDiscovery",
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
@@ -36,6 +39,9 @@ features = [
 
 [dependencies.windows-core]
 version = "0.62"
+
+[dependencies.windows-future]
+version = "0.3"
 
 [profile.release]
 opt-level = "s"

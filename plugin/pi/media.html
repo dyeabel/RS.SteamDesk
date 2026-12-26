@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Právě hraje</title>
+<link rel="stylesheet" href="pi.css">
+</head>
+<body>
+<label class="check"><input type="checkbox" data-key="showTime"> Zobrazit zbývající čas</label>
+<div class="hint">Ukazuje to, co hraje v aplikacích i v prohlížeči. Krátký stisk přehraje nebo pozastaví, podržení (0,5 s) přeskočí na další skladbu, pokud to přehrávač umí.</div>
+<div class="hint">Některé aplikace a weby délku nehlásí, u nich se průběh nezobrazí.</div>
+<script src="pi.js"></script>
+<script>PI.defaults = { showTime: true }; PI.replaces = false;</script>
+</body>
+</html>

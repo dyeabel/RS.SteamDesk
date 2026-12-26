@@ -5,6 +5,7 @@ mod clock;
 mod deck;
 mod http;
 mod legacy;
+mod media;
 mod ryzen;
 mod sysmon;
 mod volume;
@@ -27,6 +28,7 @@ fn create(action: &str) -> Option<Box<dyn Key>> {
         "volume" => Box::new(volume::Volume::default()),
         "weather" => Box::new(weather::Weather::current()),
         "forecast" => Box::new(weather::Weather::forecast()),
+        "media" => Box::new(media::Media::default()),
         "avengers" => Box::new(avengers::Avengers::default()),
         _ => return None,
     })

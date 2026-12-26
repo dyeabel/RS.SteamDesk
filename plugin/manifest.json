@@ -1,9 +1,9 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "Name": "RS SteamDesk",
-  "Description": "Hodiny, monitor systému, hlasitost, počasí a Avengers Key v jednom nativním pluginu bez Node.js.",
+  "Description": "Hodiny, monitor systému, hlasitost, právě hraje, počasí a Avengers Key v jednom nativním pluginu bez Node.js.",
   "Author": "RS",
-  "Version": "0.2.2.0",
+  "Version": "0.3.0.0",
   "UUID": "com.rs.steamdesk",
   "SDKVersion": 2,
   "Software": { "MinimumVersion": "6.5" },
@@ -44,6 +44,17 @@
       "PropertyInspectorPath": "pi/volume.html",
       "Controllers": ["Keypad"],
       "States": [{ "Image": "img/volume", "TitleAlignment": "bottom" }]
+    },
+    {
+      "Name": "Právě hraje",
+      "UUID": "com.rs.steamdesk.media",
+      "Icon": "img/media",
+      "Tooltip": "Obal a průběh toho, co hraje v aplikacích nebo v prohlížeči. Stisk přehraje nebo pozastaví, podržení přeskočí na další.",
+      "PropertyInspectorPath": "pi/media.html",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [{ "Image": "img/media" }]
     },
     {
       "Name": "Počasí",

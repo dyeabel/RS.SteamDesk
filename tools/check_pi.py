@@ -19,6 +19,10 @@ CASES = [
     ("sysmon", "sysmon", {"pollSeconds": "", "cpuTempOff": True}, """
         ok($('[data-key=cpuTempOff]').checked, 'checkbox shown');
         type('[data-key=pollSeconds]', '5'); ok(last().payload.pollSeconds === '5', 'number');"""),
+    ("media", "media", {}, """
+        ok($('[data-key=showTime]').checked, 'time shown by default');
+        change('[data-key=showTime]', e => e.checked = false); ok(last().payload.showTime === false, 'time hidden');
+        ok(!$('#legacy-find'), 'nothing to take over');"""),
     ("volume", "volume", {"action": "adjust", "deviceId": "gone", "friendlyName": "Sluchátka"}, """
         ok(sent.some(m => m.payload.cmd === 'devices'), 'asks for devices');
         reply({devices: [DEVICE]});
@@ -60,10 +64,12 @@ window.onerror = (m, _, line) => results.push('FAIL ' + m + ' @' + line);
   connectElgatoStreamDeckSocket(1, 'ctx', 'registerPropertyInspector', '{}', JSON.stringify({action: 'com.rs.steamdesk.%s', payload: {settings: %s}}));
   PI.ws.onopen();
   try { %s
-    $('#legacy-find').click(); ok(last().payload.cmd === 'legacy', 'legacy asked');
-    reply({legacy: [{label: 'x', settings: {marker: 1}}]}); $('#legacy-list button').click();
-    const saved = sent.filter(m => m.event === 'setSettings').pop().payload;
-    ok(saved.marker === 1 && !('deviceId' in saved), 'legacy taken over');
+    if (PI.replaces) {
+      $('#legacy-find').click(); ok(last().payload.cmd === 'legacy', 'legacy asked');
+      reply({legacy: [{label: 'x', settings: {marker: 1}}]}); $('#legacy-list button').click();
+      const saved = sent.filter(m => m.event === 'setSettings').pop().payload;
+      ok(saved.marker === 1 && !('deviceId' in saved), 'legacy taken over');
+    }
   } catch (e) { results.push('FAIL ' + e); }
   document.body.append(Object.assign(document.createElement('pre'), {id: 'results', textContent: results.join('\\n')}));
 })();
