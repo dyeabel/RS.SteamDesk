@@ -16,7 +16,7 @@
 
 ## Keys
 
-| | Key | What it shows | Press |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| Key | What it shows | Press |
 |:---:|---|---|---|
 | <img src="docs/keys/clock.png" width="72" alt=""> | **Clock** | Time or date in large digits, 31 color palettes, 3 digit styles | Short: next color<br>Hold: time / date |
 | <img src="docs/keys/sysmon.png" width="72" alt=""> | **System monitor** | CPU, GPU and RAM load, CPU and GPU temperature | Opens Task Manager |

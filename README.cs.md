@@ -16,7 +16,7 @@
 
 ## Tlačítka
 
-| | Tlačítko | Co ukazuje | Stisk |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| Tlačítko | Co ukazuje | Stisk |
 |:---:|---|---|---|
 | <img src="docs/keys/clock.png" width="72" alt=""> | **Hodiny** | Čas nebo datum velkými číslicemi, 31 barevných palet, 3 styly číslic | Krátký: další barva<br>Podržení: čas / datum |
 | <img src="docs/keys/sysmon.png" width="72" alt=""> | **Monitor systému** | Zatížení CPU, GPU a RAM, teplota CPU a GPU | Otevře Správce úloh |
